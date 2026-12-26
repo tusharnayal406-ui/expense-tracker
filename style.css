@@ -1,0 +1,191 @@
+/* Makes width and height include padding and borders, which makes sizing easier */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* Styles the whole page background and centers the card */
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background-color: #f4f6f8;
+  color: #1f2937;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 40px 16px;
+}
+
+/* The white card holding the expense tracker */
+.container {
+  background-color: #ffffff;
+  width: 100%;
+  max-width: 480px;
+  padding: 28px;
+  border-radius: 12px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+}
+
+/* Main heading */
+h1 {
+  font-size: 1.6rem;
+  margin-bottom: 6px;
+}
+
+/* Short helper text under the heading */
+.subtitle {
+  color: #6b7280;
+  font-size: 0.95rem;
+  margin-bottom: 22px;
+}
+
+/* Arranges the form inputs and button vertically with even spacing */
+.expense-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Keeps each label stacked neatly above its input */
+.input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #374151;
+}
+
+input {
+  width: 100%;
+  padding: 10px 12px;
+  font-size: 1rem;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  outline: none;
+}
+
+/* Highlights the input box when the user clicks inside it */
+input:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+/* Primary button to add a new expense */
+.add-button {
+  margin-top: 4px;
+  padding: 11px 16px;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #ffffff;
+  background-color: #2563eb;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.add-button:hover {
+  background-color: #1d4ed8;
+}
+
+/* Red message shown only when there is a validation error */
+.error-message {
+  color: #dc2626;
+  font-size: 0.88rem;
+  margin-top: 10px;
+  min-height: 1.2em;
+}
+
+/* Spacing around the list section */
+.list-section {
+  margin-top: 18px;
+}
+
+.list-section h2 {
+  font-size: 1.1rem;
+  margin-bottom: 10px;
+}
+
+/* Text shown when no expenses have been added yet */
+.empty-message {
+  color: #6b7280;
+  font-size: 0.95rem;
+  padding: 16px;
+  text-align: center;
+  background-color: #f9fafb;
+  border: 1px dashed #d1d5db;
+  border-radius: 8px;
+}
+
+/* Removes default bullet points from the list */
+.expense-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Each individual expense row */
+.expense-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  background-color: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+}
+
+/* Lets the item name take up available space and wrap if it is long */
+.expense-name {
+  flex: 1;
+  word-break: break-word;
+}
+
+/* Keeps the amount and Remove button lined up on the right side */
+.expense-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.expense-amount {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Small button to delete a single expense */
+.remove-button {
+  padding: 5px 10px;
+  font-size: 0.82rem;
+  color: #b91c1c;
+  background-color: #fee2e2;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.remove-button:hover {
+  background-color: #fecaca;
+}
+
+/* Bottom bar displaying the running total */
+.total-bar {
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 2px solid #e5e7eb;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 1.15rem;
+}
+
+#total-amount {
+  color: #111827;
+  font-size: 1.3rem;
+}

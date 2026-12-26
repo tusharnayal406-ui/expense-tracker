@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<!-- This tells the browser to use modern HTML5 -->
+<html lang="en">
+<head>
+  <!-- Allows special characters like the ₹ symbol to display properly -->
+  <meta charset="UTF-8">
+
+  <!-- Makes the layout scale nicely on phones and tablets -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Title shown on the browser tab -->
+  <title>Expense Tracker</title>
+
+  <!-- Connects this HTML page to our CSS file for styling -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Main white card that holds the whole app -->
+  <main class="container">
+    <h1>Expense Tracker</h1>
+    <p class="subtitle">Add an item and its amount to track what you spend.</p>
+
+    <!-- Form for typing a new expense -->
+    <form id="expense-form" class="expense-form">
+      <!-- Input group for the item name -->
+      <div class="input-group">
+        <label for="item-input">Item</label>
+        <input
+          type="text"
+          id="item-input"
+          placeholder="e.g. Tea, Notebook"
+          required
+        >
+      </div>
+
+      <!-- Input group for the amount in rupees -->
+      <div class="input-group">
+        <label for="amount-input">Amount (₹)</label>
+        <!-- step="0.01" allows paise/decimals like 49.50 -->
+        <input
+          type="number"
+          id="amount-input"
+          placeholder="e.g. 50"
+          min="0.01"
+          step="0.01"
+          required
+        >
+      </div>
+
+      <!-- Clicking this button (or pressing Enter) submits the form -->
+      <button type="submit" class="add-button">Add Expense</button>
+    </form>
+
+    <!-- Shows a friendly message if the user submits invalid input -->
+    <p id="error-message" class="error-message" aria-live="polite"></p>
+
+    <!-- Section that displays the list of expenses -->
+    <section class="list-section">
+      <h2>Expenses</h2>
+
+      <!-- Shown only when there are no expenses yet -->
+      <p id="empty-message" class="empty-message">No expenses added yet.</p>
+
+      <!-- JavaScript adds each expense <li> inside this empty <ul> -->
+      <ul id="expense-list" class="expense-list"></ul>
+    </section>
+
+    <!-- Total bar at the bottom of the card -->
+    <div class="total-bar">
+      <span>Total</span>
+      <strong id="total-amount">₹0.00</strong>
+    </div>
+  </main>
+
+  <!-- Placed at the bottom so all HTML elements exist before JavaScript runs -->
+  <script src="script.js"></script>
+</body>
+</html>
