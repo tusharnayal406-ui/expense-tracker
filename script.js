@@ -7,6 +7,7 @@ const errorMessage = document.getElementById("error-message");
 const emptyMessage = document.getElementById("empty-message");
 const expenseList = document.getElementById("expense-list");
 const totalAmount = document.getElementById("total-amount");
+const themeToggle = document.getElementById("theme-toggle");
 
 // 2. Key name used to save and load expenses inside the browser's localStorage
 const STORAGE_KEY = "expenses";
@@ -207,3 +208,32 @@ expenseForm.addEventListener("submit", function (event) {
 
 // 7. Run once when the page loads so saved expenses (or the empty state) and total display right away
 renderExpenses();
+
+// 8. Dark mode toggle (saved separately in localStorage so it stays after refresh)
+const THEME_KEY = "theme";
+
+// Switches the dark-mode CSS class on <body> and updates the button label
+function applyTheme(isDark) {
+  document.body.classList.toggle("dark-mode", isDark);
+  themeToggle.textContent = isDark ? "Light Mode" : "Dark Mode";
+}
+
+// Load the saved theme when the page opens (defaulting to light mode if unavailable)
+let isDarkMode = false;
+try {
+  isDarkMode = localStorage.getItem(THEME_KEY) === "dark";
+} catch (error) {
+  isDarkMode = false;
+}
+applyTheme(isDarkMode);
+
+// Toggle dark mode and save the choice whenever the button is clicked
+themeToggle.addEventListener("click", function () {
+  isDarkMode = !isDarkMode;
+  applyTheme(isDarkMode);
+  try {
+    localStorage.setItem(THEME_KEY, isDarkMode ? "dark" : "light");
+  } catch (error) {
+    // If storage is unavailable, the theme still switches for the current visit
+  }
+});
