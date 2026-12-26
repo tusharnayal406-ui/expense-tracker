@@ -13,7 +13,14 @@ const STORAGE_KEY = "expenses";
 
 // Converts the expenses array into a JSON string and saves it in localStorage
 function saveExpenses() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(expenses));
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(expenses));
+    // Clear any earlier save warning once saving succeeds
+    errorMessage.textContent = "";
+  } catch (error) {
+    // If storage is full or blocked, show a warning so the app keeps working
+    errorMessage.textContent = "Could not save changes. They may be lost after refresh.";
+  }
 }
 
 // Reads saved expenses from localStorage (returns an empty array if nothing is saved)
@@ -127,6 +134,19 @@ function renderExpenses() {
 
 // 5. Removes an expense by keeping every item whose ID does NOT match
 function removeExpense(idToRemove) {
+  // Find the expense so we can show its name in the confirmation popup
+  const expenseToRemove = expenses.find(function (expense) {
+    return expense.id === idToRemove;
+  });
+
+  // Ask the user to confirm before deleting (Cancel stops here)
+  const promptText = expenseToRemove
+    ? 'Remove "' + expenseToRemove.name + '"?'
+    : "Remove this expense?";
+  if (!confirm(promptText)) {
+    return;
+  }
+
   expenses = expenses.filter(function (expense) {
     return expense.id !== idToRemove;
   });
