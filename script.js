@@ -8,12 +8,43 @@ const emptyMessage = document.getElementById("empty-message");
 const expenseList = document.getElementById("expense-list");
 const totalAmount = document.getElementById("total-amount");
 
-// 2. Store expenses in memory (this resets when the page refreshes).
-// Later, when you add localStorage, this is where you can load saved items.
-let expenses = [];
+// 2. Key name used to save and load expenses inside the browser's localStorage
+const STORAGE_KEY = "expenses";
 
-// Gives each expense a unique ID so removing one works even if two items have the same name
+// Converts the expenses array into a JSON string and saves it in localStorage
+function saveExpenses() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(expenses));
+}
+
+// Reads saved expenses from localStorage (returns an empty array if nothing is saved)
+function loadExpenses() {
+  try {
+    const savedData = localStorage.getItem(STORAGE_KEY);
+    if (!savedData) {
+      return [];
+    }
+
+    const parsedData = JSON.parse(savedData);
+    if (Array.isArray(parsedData)) {
+      return parsedData;
+    }
+    return [];
+  } catch (error) {
+    // If saved data is corrupted or unreadable, start with an empty list
+    return [];
+  }
+}
+
+// Load saved expenses when the page opens so they stay after a refresh
+let expenses = loadExpenses();
+
+// Gives each new expense a unique ID (starts above the highest saved ID to avoid duplicates)
 let nextId = 1;
+for (let i = 0; i < expenses.length; i++) {
+  if (expenses[i].id >= nextId) {
+    nextId = expenses[i].id + 1;
+  }
+}
 
 // 3. Helper function to format a number as rupees with 2 decimal places (e.g. ₹50.00)
 function formatCurrency(amount) {
@@ -100,6 +131,9 @@ function removeExpense(idToRemove) {
     return expense.id !== idToRemove;
   });
 
+  // Save the updated list to localStorage
+  saveExpenses();
+
   // Refresh the list and total after removing
   renderExpenses();
 }
@@ -140,6 +174,9 @@ expenseForm.addEventListener("submit", function (event) {
   });
   nextId = nextId + 1;
 
+  // Save the updated list to localStorage
+  saveExpenses();
+
   // Update the screen to show the new item and new total
   renderExpenses();
 
@@ -148,5 +185,5 @@ expenseForm.addEventListener("submit", function (event) {
   itemInput.focus();
 });
 
-// 7. Run once when the page loads so the empty state and ₹0.00 total display right away
+// 7. Run once when the page loads so saved expenses (or the empty state) and total display right away
 renderExpenses();
