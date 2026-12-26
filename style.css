@@ -60,17 +60,20 @@ label {
   color: #374151;
 }
 
-input {
+input,
+select {
   width: 100%;
   padding: 10px 12px;
   font-size: 1rem;
+  background-color: #ffffff;
   border: 1px solid #d1d5db;
   border-radius: 8px;
   outline: none;
 }
 
-/* Highlights the input box when the user clicks inside it */
-input:focus {
+/* Highlights the input box or dropdown when the user clicks inside it */
+input:focus,
+select:focus {
   border-color: #2563eb;
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
 }
@@ -141,10 +144,28 @@ input:focus {
   border-radius: 8px;
 }
 
-/* Lets the item name take up available space and wrap if it is long */
-.expense-name {
+/* Stacks the item name and category label neatly on the left side */
+.expense-left {
   flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+/* Lets long item names wrap cleanly instead of overflowing */
+.expense-name {
   word-break: break-word;
+}
+
+/* Small badge showing the expense category */
+.expense-category {
+  font-size: 0.78rem;
+  color: #374151;
+  background-color: #e5e7eb;
+  padding: 2px 8px;
+  border-radius: 999px;
 }
 
 /* Keeps the amount and Remove button lined up on the right side */

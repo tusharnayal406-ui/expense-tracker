@@ -2,6 +2,7 @@
 const expenseForm = document.getElementById("expense-form");
 const itemInput = document.getElementById("item-input");
 const amountInput = document.getElementById("amount-input");
+const categoryInput = document.getElementById("category-input");
 const errorMessage = document.getElementById("error-message");
 const emptyMessage = document.getElementById("empty-message");
 const expenseList = document.getElementById("expense-list");
@@ -43,10 +44,19 @@ function renderExpenses() {
     const listItem = document.createElement("li");
     listItem.className = "expense-item";
 
+    // Create a container for the item name and category label on the left
+    const leftGroup = document.createElement("div");
+    leftGroup.className = "expense-left";
+
     // Create a <span> for the item name (textContent keeps user text safe from HTML injection)
     const nameSpan = document.createElement("span");
     nameSpan.className = "expense-name";
     nameSpan.textContent = expense.name;
+
+    // Create a small label showing the selected category
+    const categorySpan = document.createElement("span");
+    categorySpan.className = "expense-category";
+    categorySpan.textContent = expense.category;
 
     // Create a container for the amount and Remove button on the right
     const rightGroup = document.createElement("div");
@@ -68,10 +78,12 @@ function renderExpenses() {
       removeExpense(expense.id);
     });
 
-    // Put the amount and button inside rightGroup, then assemble the row
+    // Put the item name and category inside leftGroup, and amount and button inside rightGroup
+    leftGroup.appendChild(nameSpan);
+    leftGroup.appendChild(categorySpan);
     rightGroup.appendChild(amountSpan);
     rightGroup.appendChild(removeButton);
-    listItem.appendChild(nameSpan);
+    listItem.appendChild(leftGroup);
     listItem.appendChild(rightGroup);
 
     // Add the finished row to the <ul> on the page
@@ -97,9 +109,10 @@ expenseForm.addEventListener("submit", function (event) {
   // Stop the browser from reloading the page (the default form behavior)
   event.preventDefault();
 
-  // Read the values from the inputs
+  // Read the values from the inputs and dropdown
   const name = itemInput.value.trim();
   const amount = Number(amountInput.value);
+  const category = categoryInput.value;
 
   // Check that the item name is not blank (like only spaces)
   if (name === "") {
@@ -123,6 +136,7 @@ expenseForm.addEventListener("submit", function (event) {
     id: nextId,
     name: name,
     amount: amount,
+    category: category,
   });
   nextId = nextId + 1;
 
