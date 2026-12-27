@@ -245,14 +245,26 @@ select:focus {
 
 .chart-section h2 {
   font-size: 1.1rem;
+  margin-bottom: 12px;
+}
+
+/* Spacing below the Chart Type dropdown (reuses Category's .input-group, label, and select styles) */
+.chart-type-group {
   margin-bottom: 14px;
 }
 
-/* Places the donut on the left and the legend on the right */
+/* Places the donut/pie on the left and the legend on the right */
 .chart-layout {
   display: flex;
   align-items: center;
   gap: 20px;
+}
+
+/* Stacks Bar / Column charts cleanly above the shared legend */
+.chart-layout.vertical-mode {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
 }
 
 /* Outer circle: starts as neutral grey, and JavaScript sets conic-gradient slices */
@@ -265,6 +277,107 @@ select:focus {
   display: flex;
   justify-content: center;
   align-items: center;
+}
+
+/* Pie mode hides the inner hole so the circle is filled in */
+.donut-chart.pie-mode .donut-hole {
+  display: none;
+}
+
+/* Horizontal bar chart layout */
+.bar-chart {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.bar-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bar-emoji {
+  width: 24px;
+  text-align: center;
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+
+.bar-track {
+  flex: 1;
+  min-width: 0;
+  height: 16px;
+  background-color: #e5e7eb;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  border-radius: 999px;
+}
+
+.bar-percent {
+  width: 38px;
+  text-align: right;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #374151;
+  flex-shrink: 0;
+}
+
+/* Vertical column chart layout */
+.column-chart {
+  width: 100%;
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-end;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+.column-item {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.column-percent {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #374151;
+}
+
+.column-track {
+  width: 100%;
+  max-width: 36px;
+  height: 120px;
+  background-color: #e5e7eb;
+  border-radius: 8px;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+}
+
+.column-fill {
+  width: 100%;
+  min-height: 4px;
+  border-radius: 8px 8px 0 0;
+}
+
+.column-emoji {
+  font-size: 1rem;
+  line-height: 1;
+}
+
+/* Keep the hidden attribute working even on flex elements */
+[hidden] {
+  display: none !important;
 }
 
 /* Inner circle matching the card color to create the donut hole */
@@ -432,6 +545,16 @@ body.dark-mode .chart-section {
 
 body.dark-mode .donut-chart {
   background: #334155;
+}
+
+body.dark-mode .bar-track,
+body.dark-mode .column-track {
+  background-color: #334155;
+}
+
+body.dark-mode .bar-percent,
+body.dark-mode .column-percent {
+  color: #cbd5e1;
 }
 
 body.dark-mode .donut-hole {

@@ -88,11 +88,23 @@
       <strong id="total-amount">₹0.00</strong>
     </div>
 
-    <!-- Section showing a colorful donut chart of spending by category -->
+    <!-- Section showing a colorful chart of spending by category -->
     <section class="chart-section">
       <h2>Spending by Category</h2>
-      <div class="chart-layout">
-        <!-- The outer circle gets its colored slices from CSS conic-gradient in script.js -->
+
+      <!-- Dropdown to switch between the 4 chart types (matches the Category dropdown) -->
+      <div class="input-group chart-type-group">
+        <label for="chart-type-select">Chart Type</label>
+        <select id="chart-type-select">
+          <option value="donut">Donut</option>
+          <option value="pie">Pie</option>
+          <option value="bar">Bar</option>
+          <option value="column">Column</option>
+        </select>
+      </div>
+
+      <div id="chart-layout" class="chart-layout">
+        <!-- Reused for both Donut and Pie (Pie simply hides the inner hole) -->
         <div id="donut-chart" class="donut-chart">
           <!-- Inner circle matches the card background to turn the pie into a donut -->
           <div class="donut-hole">
@@ -101,7 +113,13 @@
           </div>
         </div>
 
-        <!-- JavaScript fills this legend with each category's color, emoji, amount, and % -->
+        <!-- Horizontal bar chart container (shown when "Bar" is selected) -->
+        <div id="bar-chart" class="bar-chart" hidden></div>
+
+        <!-- Vertical column chart container (shown when "Column" is selected) -->
+        <div id="column-chart" class="column-chart" hidden></div>
+
+        <!-- Shared legend showing each category's color, emoji, amount, and % -->
         <ul id="chart-legend" class="chart-legend"></ul>
       </div>
     </section>

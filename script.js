@@ -8,9 +8,13 @@ const emptyMessage = document.getElementById("empty-message");
 const expenseList = document.getElementById("expense-list");
 const totalAmount = document.getElementById("total-amount");
 const themeToggle = document.getElementById("theme-toggle");
+const chartLayout = document.getElementById("chart-layout");
 const donutChart = document.getElementById("donut-chart");
+const barChart = document.getElementById("bar-chart");
+const columnChart = document.getElementById("column-chart");
 const chartTotal = document.getElementById("chart-total");
 const chartLegend = document.getElementById("chart-legend");
+const chartTypeSelect = document.getElementById("chart-type-select");
 
 // 2. Key name used to save and load expenses inside the browser's localStorage
 const STORAGE_KEY = "expenses";
@@ -75,13 +79,41 @@ const CATEGORY_STYLE = {
 // Fallback look if an older saved expense uses a category not listed above
 const DEFAULT_CATEGORY_STYLE = { emoji: "📦", color: "#64748b" };
 
-// Draws the donut chart using CSS conic-gradient and rebuilds its legend
+// Chart type preference saved in localStorage ("donut", "pie", "bar", or "column")
+const CHART_TYPE_KEY = "chartType";
+const VALID_CHART_TYPES = ["donut", "pie", "bar", "column"];
+let currentChartType = "donut";
+try {
+  const savedChartType = localStorage.getItem(CHART_TYPE_KEY);
+  if (VALID_CHART_TYPES.indexOf(savedChartType) !== -1) {
+    currentChartType = savedChartType;
+  }
+} catch (error) {
+  currentChartType = "donut";
+}
+
+// Remember the latest total so switching chart types can redraw without rebuilding the list
+let currentTotal = 0;
+
+// Draws the active chart (Donut, Pie, Bar, or Column) and rebuilds the shared legend
 function renderChart(total) {
+  currentTotal = total;
+
   // Always show the current total inside the center of the donut
   chartTotal.textContent = formatCurrency(total);
 
-  // Clear old legend items before rebuilding
+  // Clear old legend items and bar/column elements before rebuilding
   chartLegend.innerHTML = "";
+  barChart.innerHTML = "";
+  columnChart.innerHTML = "";
+
+  // Toggle which chart container is visible for the selected type
+  const isCircular = currentChartType === "donut" || currentChartType === "pie";
+  chartLayout.classList.toggle("vertical-mode", !isCircular);
+  donutChart.hidden = !isCircular;
+  donutChart.classList.toggle("pie-mode", currentChartType === "pie");
+  barChart.hidden = currentChartType !== "bar" || total <= 0;
+  columnChart.hidden = currentChartType !== "column" || total <= 0;
 
   // If there is no spending yet, clear the gradient so CSS shows the empty grey ring
   if (total <= 0) {
@@ -124,6 +156,7 @@ function renderChart(total) {
     const amount = totalsByCategory[category];
     const style = CATEGORY_STYLE[category] || DEFAULT_CATEGORY_STYLE;
     const sharePercent = (amount / total) * 100;
+    const roundedPercent = Math.round(sharePercent);
 
     // Make the very last slice end at exactly 100% to avoid any rounding gap
     const endPercent =
@@ -134,7 +167,63 @@ function renderChart(total) {
     );
     currentPercent = endPercent;
 
-    // Build one legend row: [dot] [emoji Category]   [₹amount (XX%)]
+    // Build one horizontal bar row for "Bar" mode
+    if (currentChartType === "bar") {
+      const barRow = document.createElement("div");
+      barRow.className = "bar-row";
+
+      const emojiSpan = document.createElement("span");
+      emojiSpan.className = "bar-emoji";
+      emojiSpan.textContent = style.emoji;
+
+      const track = document.createElement("div");
+      track.className = "bar-track";
+
+      const fill = document.createElement("div");
+      fill.className = "bar-fill";
+      fill.style.width = sharePercent + "%";
+      fill.style.backgroundColor = style.color;
+
+      const percentSpan = document.createElement("span");
+      percentSpan.className = "bar-percent";
+      percentSpan.textContent = roundedPercent + "%";
+
+      track.appendChild(fill);
+      barRow.appendChild(emojiSpan);
+      barRow.appendChild(track);
+      barRow.appendChild(percentSpan);
+      barChart.appendChild(barRow);
+    }
+
+    // Build one vertical column for "Column" mode
+    if (currentChartType === "column") {
+      const colItem = document.createElement("div");
+      colItem.className = "column-item";
+
+      const percentSpan = document.createElement("span");
+      percentSpan.className = "column-percent";
+      percentSpan.textContent = roundedPercent + "%";
+
+      const track = document.createElement("div");
+      track.className = "column-track";
+
+      const fill = document.createElement("div");
+      fill.className = "column-fill";
+      fill.style.height = sharePercent + "%";
+      fill.style.backgroundColor = style.color;
+
+      const emojiSpan = document.createElement("span");
+      emojiSpan.className = "column-emoji";
+      emojiSpan.textContent = style.emoji;
+
+      track.appendChild(fill);
+      colItem.appendChild(percentSpan);
+      colItem.appendChild(track);
+      colItem.appendChild(emojiSpan);
+      columnChart.appendChild(colItem);
+    }
+
+    // Build one shared legend row: [dot] [emoji Category]   [₹amount (XX%)]
     const legendItem = document.createElement("li");
     legendItem.className = "legend-item";
 
@@ -151,7 +240,7 @@ function renderChart(total) {
     const valueSpan = document.createElement("span");
     valueSpan.className = "legend-value";
     valueSpan.textContent =
-      formatCurrency(amount) + " (" + Math.round(sharePercent) + "%)";
+      formatCurrency(amount) + " (" + roundedPercent + "%)";
 
     labelSpan.appendChild(dotSpan);
     labelSpan.appendChild(textSpan);
@@ -164,6 +253,24 @@ function renderChart(total) {
   donutChart.style.background =
     "conic-gradient(" + gradientSlices.join(", ") + ")";
 }
+
+// Switch chart type, save the choice, and redraw whenever the dropdown changes
+chartTypeSelect.addEventListener("change", function () {
+  const selectedType = chartTypeSelect.value;
+  if (VALID_CHART_TYPES.indexOf(selectedType) === -1) {
+    return;
+  }
+  currentChartType = selectedType;
+  try {
+    localStorage.setItem(CHART_TYPE_KEY, currentChartType);
+  } catch (error) {
+    // If storage is unavailable, switching still works for this session
+  }
+  renderChart(currentTotal);
+});
+
+// Show the saved (or default) chart type in the dropdown before the first render
+chartTypeSelect.value = currentChartType;
 
 // 4. Rebuilds the expense list and updates the total shown on the page
 function renderExpenses() {
