@@ -98,6 +98,42 @@
       <strong id="total-amount">₹0.00</strong>
     </div>
 
+    <!-- Section for the monthly budget input and progress bar -->
+    <section class="budget-section">
+      <h2>Monthly Budget</h2>
+
+      <form id="budget-form" class="budget-form">
+        <div class="input-group budget-input-group">
+          <label for="budget-input">Budget Amount (₹)</label>
+          <input
+            type="number"
+            id="budget-input"
+            placeholder="e.g. 5000"
+            min="0"
+            step="0.01"
+          >
+        </div>
+        <button type="submit" class="budget-save-btn">Save</button>
+      </form>
+
+      <p id="budget-error" class="budget-error" aria-live="polite"></p>
+
+      <!-- Hidden automatically when no monthly budget is set -->
+      <div id="budget-display" class="budget-display" hidden>
+        <div class="budget-track">
+          <div id="budget-fill" class="budget-fill budget-ok"></div>
+        </div>
+
+        <div class="budget-stats">
+          <span>Spent: <strong id="budget-spent">₹0.00</strong></span>
+          <span>Budget: <strong id="budget-limit">₹0.00</strong></span>
+          <span>Remaining: <strong id="budget-remaining">₹0.00</strong></span>
+        </div>
+
+        <p id="budget-warning" class="budget-warning" hidden></p>
+      </div>
+    </section>
+
     <!-- Section showing a colorful chart of spending by category -->
     <section class="chart-section">
       <h2>Spending by Category</h2>

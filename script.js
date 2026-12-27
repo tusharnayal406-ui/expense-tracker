@@ -8,6 +8,15 @@ const emptyMessage = document.getElementById("empty-message");
 const dateFilter = document.getElementById("date-filter");
 const expenseList = document.getElementById("expense-list");
 const totalAmount = document.getElementById("total-amount");
+const budgetForm = document.getElementById("budget-form");
+const budgetInput = document.getElementById("budget-input");
+const budgetError = document.getElementById("budget-error");
+const budgetDisplay = document.getElementById("budget-display");
+const budgetFill = document.getElementById("budget-fill");
+const budgetSpent = document.getElementById("budget-spent");
+const budgetLimit = document.getElementById("budget-limit");
+const budgetRemaining = document.getElementById("budget-remaining");
+const budgetWarning = document.getElementById("budget-warning");
 const themeToggle = document.getElementById("theme-toggle");
 const chartLayout = document.getElementById("chart-layout");
 const donutChart = document.getElementById("donut-chart");
@@ -66,6 +75,127 @@ for (let i = 0; i < expenses.length; i++) {
 function formatCurrency(amount) {
   return "₹" + amount.toFixed(2);
 }
+
+// Monthly budget stored under its own key so expense data is never touched
+const BUDGET_KEY = "monthlyBudget";
+
+// Reads the saved monthly budget from localStorage (returns null if none is set)
+function loadBudget() {
+  try {
+    const savedBudget = localStorage.getItem(BUDGET_KEY);
+    if (!savedBudget) {
+      return null;
+    }
+    const parsedBudget = Number(savedBudget);
+    if (Number.isFinite(parsedBudget) && parsedBudget > 0) {
+      return parsedBudget;
+    }
+    return null;
+  } catch (error) {
+    return null;
+  }
+}
+
+let monthlyBudget = loadBudget();
+if (monthlyBudget !== null) {
+  budgetInput.value = monthlyBudget;
+}
+
+// Always sums expenses from the current local calendar month, ignoring the "Show" dropdown
+function getCurrentMonthSpent() {
+  const now = new Date();
+  const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0, 0).getTime();
+  const startOfNextMonth = new Date(now.getFullYear(), now.getMonth() + 1, 1, 0, 0, 0, 0).getTime();
+
+  let spent = 0;
+  for (let i = 0; i < expenses.length; i++) {
+    const expense = expenses[i];
+    if (
+      typeof expense.createdAt === "number" &&
+      Number.isFinite(expense.createdAt) &&
+      expense.createdAt >= startOfMonth &&
+      expense.createdAt < startOfNextMonth
+    ) {
+      spent = spent + expense.amount;
+    }
+  }
+  return spent;
+}
+
+// Updates the monthly budget bar, Spent/Budget/Remaining text, color, and warning
+function renderBudget() {
+  if (monthlyBudget === null) {
+    budgetDisplay.hidden = true;
+    budgetWarning.hidden = true;
+    return;
+  }
+
+  budgetDisplay.hidden = false;
+
+  const spent = getCurrentMonthSpent();
+  const remaining = monthlyBudget - spent;
+  const percent = (spent / monthlyBudget) * 100;
+
+  // Keep the filled bar inside the track even when spending goes past 100%
+  const fillWidth = Math.min(percent, 100);
+  budgetFill.style.width = fillWidth + "%";
+
+  // Green below 80%, yellow from 80% to 100%, red with warning above 100%
+  budgetFill.classList.remove("budget-ok", "budget-warn", "budget-over");
+  if (percent > 100) {
+    budgetFill.classList.add("budget-over");
+    budgetWarning.textContent = "Over budget by " + formatCurrency(spent - monthlyBudget) + "!";
+    budgetWarning.hidden = false;
+  } else if (percent >= 80) {
+    budgetFill.classList.add("budget-warn");
+    budgetWarning.hidden = true;
+  } else {
+    budgetFill.classList.add("budget-ok");
+    budgetWarning.hidden = true;
+  }
+
+  budgetSpent.textContent = formatCurrency(spent);
+  budgetLimit.textContent = formatCurrency(monthlyBudget);
+  budgetRemaining.textContent =
+    remaining < 0
+      ? "-" + formatCurrency(Math.abs(remaining))
+      : formatCurrency(remaining);
+}
+
+// Save (or clear if empty/0) the monthly budget when the user submits the budget form
+budgetForm.addEventListener("submit", function (event) {
+  event.preventDefault();
+
+  const rawValue = budgetInput.value.trim();
+  if (rawValue === "" || Number(rawValue) === 0) {
+    monthlyBudget = null;
+    budgetInput.value = "";
+    try {
+      localStorage.removeItem(BUDGET_KEY);
+      budgetError.textContent = "";
+    } catch (error) {
+      budgetError.textContent = "Could not clear saved budget. It may return after refresh.";
+    }
+    renderBudget();
+    return;
+  }
+
+  const amount = Number(rawValue);
+  if (!Number.isFinite(amount) || amount < 0) {
+    budgetError.textContent = "Please enter a valid budget amount (0 to hide).";
+    budgetInput.focus();
+    return;
+  }
+
+  monthlyBudget = amount;
+  try {
+    localStorage.setItem(BUDGET_KEY, String(amount));
+    budgetError.textContent = "";
+  } catch (error) {
+    budgetError.textContent = "Could not save budget. It may be lost after refresh.";
+  }
+  renderBudget();
+});
 
 // Short month names used to format timestamps cleanly on every browser
 const MONTH_NAMES = [
@@ -440,6 +570,9 @@ function renderExpenses() {
 
   // Update the total text at the bottom of the card
   totalAmount.textContent = formatCurrency(total);
+
+  // Update the monthly budget bar (always based on the current calendar month)
+  renderBudget();
 
   // Redraw the spending-by-category chart to match the filtered list
   renderChart(total);

@@ -247,6 +247,113 @@ select:focus {
   font-size: 1.3rem;
 }
 
+/* Monthly budget section */
+.budget-section {
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 2px solid #e5e7eb;
+}
+
+.budget-section h2 {
+  font-size: 1.1rem;
+  margin-bottom: 12px;
+}
+
+.budget-form {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.budget-input-group {
+  flex: 1;
+  min-width: 0;
+}
+
+.budget-save-btn {
+  padding: 10px 18px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #ffffff;
+  background-color: #2563eb;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.budget-save-btn:hover {
+  background-color: #1d4ed8;
+}
+
+.budget-error {
+  color: #dc2626;
+  font-size: 0.85rem;
+  margin-top: 8px;
+  min-height: 1.1em;
+}
+
+.budget-display {
+  margin-top: 8px;
+}
+
+.budget-track {
+  width: 100%;
+  height: 14px;
+  background-color: #e5e7eb;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.budget-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  transition: width 0.2s ease, background-color 0.2s ease;
+}
+
+/* Green below 80%, yellow from 80% to 100%, red above 100% */
+.budget-fill.budget-ok {
+  background-color: #22c55e;
+}
+
+.budget-fill.budget-warn {
+  background-color: #eab308;
+}
+
+.budget-fill.budget-over {
+  background-color: #ef4444;
+}
+
+.budget-stats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-top: 10px;
+  font-size: 0.88rem;
+  color: #374151;
+}
+
+.budget-stats strong {
+  color: #111827;
+}
+
+.budget-warning {
+  margin-top: 8px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #dc2626;
+}
+
+/* On narrow phone screens, stack the budget input and Save button */
+@media (max-width: 360px) {
+  .budget-form {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
 /* Spending by category donut chart section */
 .chart-section {
   margin-top: 24px;
@@ -552,6 +659,27 @@ body.dark-mode .total-bar {
 
 body.dark-mode #total-amount {
   color: #f8fafc;
+}
+
+body.dark-mode .budget-section {
+  border-top-color: #334155;
+}
+
+body.dark-mode .budget-track {
+  background-color: #334155;
+}
+
+body.dark-mode .budget-stats {
+  color: #cbd5e1;
+}
+
+body.dark-mode .budget-stats strong {
+  color: #f8fafc;
+}
+
+body.dark-mode .budget-error,
+body.dark-mode .budget-warning {
+  color: #f87171;
 }
 
 body.dark-mode .chart-section {
