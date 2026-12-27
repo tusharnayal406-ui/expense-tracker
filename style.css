@@ -138,6 +138,11 @@ select:focus {
   margin-bottom: 10px;
 }
 
+/* Spacing below the Show dropdown (reuses the existing input-group, label, and select styles) */
+.filter-group {
+  margin-bottom: 14px;
+}
+
 /* Text shown when no expenses have been added yet */
 .empty-message {
   color: #6b7280;
@@ -191,6 +196,12 @@ select:focus {
   background-color: #e5e7eb;
   padding: 2px 8px;
   border-radius: 999px;
+}
+
+/* Small muted date and time shown under the category badge */
+.expense-date {
+  font-size: 0.76rem;
+  color: #6b7280;
 }
 
 /* Keeps the amount and Remove button lined up on the right side */
@@ -520,6 +531,10 @@ body.dark-mode .expense-item {
 body.dark-mode .expense-category {
   color: #e2e8f0;
   background-color: #334155;
+}
+
+body.dark-mode .expense-date {
+  color: #94a3b8;
 }
 
 body.dark-mode .remove-button {

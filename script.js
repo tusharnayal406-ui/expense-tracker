@@ -5,6 +5,7 @@ const amountInput = document.getElementById("amount-input");
 const categoryInput = document.getElementById("category-input");
 const errorMessage = document.getElementById("error-message");
 const emptyMessage = document.getElementById("empty-message");
+const dateFilter = document.getElementById("date-filter");
 const expenseList = document.getElementById("expense-list");
 const totalAmount = document.getElementById("total-amount");
 const themeToggle = document.getElementById("theme-toggle");
@@ -66,6 +67,79 @@ function formatCurrency(amount) {
   return "₹" + amount.toFixed(2);
 }
 
+// Short month names used to format timestamps cleanly on every browser
+const MONTH_NAMES = [
+  "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+  "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+];
+
+// Formats a saved millisecond timestamp in the device's local time (e.g. "27 Dec 2026, 1:57 PM")
+function formatDateTime(timestamp) {
+  if (typeof timestamp !== "number" || !Number.isFinite(timestamp)) {
+    return "No date";
+  }
+
+  const date = new Date(timestamp);
+  if (Number.isNaN(date.getTime())) {
+    return "No date";
+  }
+
+  const day = date.getDate();
+  const month = MONTH_NAMES[date.getMonth()];
+  const year = date.getFullYear();
+  const hours = date.getHours();
+  const minutes = String(date.getMinutes()).padStart(2, "0");
+  const amPm = hours >= 12 ? "PM" : "AM";
+  const displayHour = hours % 12 || 12;
+
+  return day + " " + month + " " + year + ", " + displayHour + ":" + minutes + " " + amPm;
+}
+
+// Returns only the expenses matching the selected "Show" dropdown option
+function getFilteredExpenses() {
+  const filter = dateFilter.value;
+
+  // "All" shows every expense, including older ones with no saved date
+  if (filter === "all") {
+    return expenses;
+  }
+
+  const now = new Date();
+  let startTime;
+  let endTime;
+
+  if (filter === "week") {
+    // A week starts on Monday at 00:00:00 in the device's local time
+    const daysSinceMonday = (now.getDay() + 6) % 7;
+    startTime = new Date(
+      now.getFullYear(),
+      now.getMonth(),
+      now.getDate() - daysSinceMonday,
+      0, 0, 0, 0
+    ).getTime();
+    endTime = new Date(
+      now.getFullYear(),
+      now.getMonth(),
+      now.getDate() - daysSinceMonday + 7,
+      0, 0, 0, 0
+    ).getTime();
+  } else {
+    // "This Month": from the 1st of this month at 00:00:00 to the 1st of next month
+    startTime = new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0, 0).getTime();
+    endTime = new Date(now.getFullYear(), now.getMonth() + 1, 1, 0, 0, 0, 0).getTime();
+  }
+
+  // Expenses without a valid timestamp are excluded from "This Week" and "This Month"
+  return expenses.filter(function (expense) {
+    return (
+      typeof expense.createdAt === "number" &&
+      Number.isFinite(expense.createdAt) &&
+      expense.createdAt >= startTime &&
+      expense.createdAt < endTime
+    );
+  });
+}
+
 // Matching emoji and slice color for each category in the dropdown
 const CATEGORY_STYLE = {
   Food: { emoji: "🍔", color: "#f97316" },
@@ -125,14 +199,15 @@ function renderChart(total) {
     return;
   }
 
-  // Add up the spending for each category
+  // Add up the spending for each category (using only the expenses matching "Show")
+  const visibleExpenses = getFilteredExpenses();
   const totalsByCategory = {};
-  for (let i = 0; i < expenses.length; i++) {
-    const category = expenses[i].category;
+  for (let i = 0; i < visibleExpenses.length; i++) {
+    const category = visibleExpenses[i].category;
     if (!totalsByCategory[category]) {
       totalsByCategory[category] = 0;
     }
-    totalsByCategory[category] = totalsByCategory[category] + expenses[i].amount;
+    totalsByCategory[category] = totalsByCategory[category] + visibleExpenses[i].amount;
   }
 
   // Keep known categories in dropdown order, followed by any older custom ones
@@ -272,31 +347,46 @@ chartTypeSelect.addEventListener("change", function () {
 // Show the saved (or default) chart type in the dropdown before the first render
 chartTypeSelect.value = currentChartType;
 
+// Redraw the list, total, and chart whenever the "Show" dropdown changes
+dateFilter.addEventListener("change", function () {
+  renderExpenses();
+});
+
 // 4. Rebuilds the expense list and updates the total shown on the page
 function renderExpenses() {
   // Clear the current list so we don't duplicate items
   expenseList.innerHTML = "";
 
-  // Show the empty message only when there are no expenses
-  if (expenses.length === 0) {
+  // Use only the expenses matching the selected "Show" option
+  const visibleExpenses = getFilteredExpenses();
+
+  // Show the empty message when there are no expenses to display in this view
+  if (visibleExpenses.length === 0) {
+    if (dateFilter.value === "week") {
+      emptyMessage.textContent = "No expenses for this week.";
+    } else if (dateFilter.value === "month") {
+      emptyMessage.textContent = "No expenses for this month.";
+    } else {
+      emptyMessage.textContent = "No expenses added yet.";
+    }
     emptyMessage.style.display = "block";
   } else {
     emptyMessage.style.display = "none";
   }
 
-  // Keep track of the running total
+  // Keep track of the running total for the visible expenses
   let total = 0;
 
-  // Loop through every expense in our array and create a list row for it
-  for (let i = 0; i < expenses.length; i++) {
-    const expense = expenses[i];
+  // Loop through every visible expense and create a list row for it
+  for (let i = 0; i < visibleExpenses.length; i++) {
+    const expense = visibleExpenses[i];
     total = total + expense.amount;
 
     // Create the <li> row
     const listItem = document.createElement("li");
     listItem.className = "expense-item";
 
-    // Create a container for the item name and category label on the left
+    // Create a container for the item name, category badge, and date on the left
     const leftGroup = document.createElement("div");
     leftGroup.className = "expense-left";
 
@@ -309,6 +399,11 @@ function renderExpenses() {
     const categorySpan = document.createElement("span");
     categorySpan.className = "expense-category";
     categorySpan.textContent = expense.category;
+
+    // Create a small label showing when the expense was added (or "No date" for old items)
+    const dateSpan = document.createElement("span");
+    dateSpan.className = "expense-date";
+    dateSpan.textContent = formatDateTime(expense.createdAt);
 
     // Create a container for the amount and Remove button on the right
     const rightGroup = document.createElement("div");
@@ -330,9 +425,10 @@ function renderExpenses() {
       removeExpense(expense.id);
     });
 
-    // Put the item name and category inside leftGroup, and amount and button inside rightGroup
+    // Put the item name, category, and date inside leftGroup, and amount and button inside rightGroup
     leftGroup.appendChild(nameSpan);
     leftGroup.appendChild(categorySpan);
+    leftGroup.appendChild(dateSpan);
     rightGroup.appendChild(amountSpan);
     rightGroup.appendChild(removeButton);
     listItem.appendChild(leftGroup);
@@ -345,7 +441,7 @@ function renderExpenses() {
   // Update the total text at the bottom of the card
   totalAmount.textContent = formatCurrency(total);
 
-  // Redraw the spending-by-category donut chart to match the updated list
+  // Redraw the spending-by-category chart to match the filtered list
   renderChart(total);
 }
 
@@ -402,12 +498,13 @@ expenseForm.addEventListener("submit", function (event) {
   // Clear any old error message
   errorMessage.textContent = "";
 
-  // Add the new expense object to our array
+  // Add the new expense object to our array (saving the current local timestamp)
   expenses.push({
     id: nextId,
     name: name,
     amount: amount,
     category: category,
+    createdAt: Date.now(),
   });
   nextId = nextId + 1;
 
