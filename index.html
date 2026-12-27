@@ -87,6 +87,24 @@
       <span>Total</span>
       <strong id="total-amount">₹0.00</strong>
     </div>
+
+    <!-- Section showing a colorful donut chart of spending by category -->
+    <section class="chart-section">
+      <h2>Spending by Category</h2>
+      <div class="chart-layout">
+        <!-- The outer circle gets its colored slices from CSS conic-gradient in script.js -->
+        <div id="donut-chart" class="donut-chart">
+          <!-- Inner circle matches the card background to turn the pie into a donut -->
+          <div class="donut-hole">
+            <span class="donut-hole-label">Total</span>
+            <strong id="chart-total">₹0.00</strong>
+          </div>
+        </div>
+
+        <!-- JavaScript fills this legend with each category's color, emoji, amount, and % -->
+        <ul id="chart-legend" class="chart-legend"></ul>
+      </div>
+    </section>
   </main>
 
   <!-- Placed at the bottom so all HTML elements exist before JavaScript runs -->

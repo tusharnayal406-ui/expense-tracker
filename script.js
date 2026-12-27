@@ -8,6 +8,9 @@ const emptyMessage = document.getElementById("empty-message");
 const expenseList = document.getElementById("expense-list");
 const totalAmount = document.getElementById("total-amount");
 const themeToggle = document.getElementById("theme-toggle");
+const donutChart = document.getElementById("donut-chart");
+const chartTotal = document.getElementById("chart-total");
+const chartLegend = document.getElementById("chart-legend");
 
 // 2. Key name used to save and load expenses inside the browser's localStorage
 const STORAGE_KEY = "expenses";
@@ -57,6 +60,109 @@ for (let i = 0; i < expenses.length; i++) {
 // 3. Helper function to format a number as rupees with 2 decimal places (e.g. ₹50.00)
 function formatCurrency(amount) {
   return "₹" + amount.toFixed(2);
+}
+
+// Matching emoji and slice color for each category in the dropdown
+const CATEGORY_STYLE = {
+  Food: { emoji: "🍔", color: "#f97316" },
+  Travel: { emoji: "🚗", color: "#3b82f6" },
+  Grocery: { emoji: "🛒", color: "#22c55e" },
+  Shopping: { emoji: "🛍️", color: "#ec4899" },
+  Bills: { emoji: "💡", color: "#eab308" },
+  Other: { emoji: "📦", color: "#8b5cf6" },
+};
+
+// Fallback look if an older saved expense uses a category not listed above
+const DEFAULT_CATEGORY_STYLE = { emoji: "📦", color: "#64748b" };
+
+// Draws the donut chart using CSS conic-gradient and rebuilds its legend
+function renderChart(total) {
+  // Always show the current total inside the center of the donut
+  chartTotal.textContent = formatCurrency(total);
+
+  // Clear old legend items before rebuilding
+  chartLegend.innerHTML = "";
+
+  // If there is no spending yet, clear the gradient so CSS shows the empty grey ring
+  if (total <= 0) {
+    donutChart.style.background = "";
+    const emptyItem = document.createElement("li");
+    emptyItem.className = "chart-empty";
+    emptyItem.textContent = "Add an expense to see the chart.";
+    chartLegend.appendChild(emptyItem);
+    return;
+  }
+
+  // Add up the spending for each category
+  const totalsByCategory = {};
+  for (let i = 0; i < expenses.length; i++) {
+    const category = expenses[i].category;
+    if (!totalsByCategory[category]) {
+      totalsByCategory[category] = 0;
+    }
+    totalsByCategory[category] = totalsByCategory[category] + expenses[i].amount;
+  }
+
+  // Keep known categories in dropdown order, followed by any older custom ones
+  const orderedCategories = Object.keys(CATEGORY_STYLE).concat(
+    Object.keys(totalsByCategory).filter(function (category) {
+      return !CATEGORY_STYLE[category];
+    })
+  );
+
+  // Keep only categories that have spending greater than 0
+  const activeCategories = orderedCategories.filter(function (category) {
+    return totalsByCategory[category] > 0;
+  });
+
+  // Build gradient stops like: "#f97316 0% 40%, #3b82f6 40% 100%"
+  const gradientSlices = [];
+  let currentPercent = 0;
+
+  for (let i = 0; i < activeCategories.length; i++) {
+    const category = activeCategories[i];
+    const amount = totalsByCategory[category];
+    const style = CATEGORY_STYLE[category] || DEFAULT_CATEGORY_STYLE;
+    const sharePercent = (amount / total) * 100;
+
+    // Make the very last slice end at exactly 100% to avoid any rounding gap
+    const endPercent =
+      i === activeCategories.length - 1 ? 100 : currentPercent + sharePercent;
+
+    gradientSlices.push(
+      style.color + " " + currentPercent + "% " + endPercent + "%"
+    );
+    currentPercent = endPercent;
+
+    // Build one legend row: [dot] [emoji Category]   [₹amount (XX%)]
+    const legendItem = document.createElement("li");
+    legendItem.className = "legend-item";
+
+    const labelSpan = document.createElement("span");
+    labelSpan.className = "legend-label";
+
+    const dotSpan = document.createElement("span");
+    dotSpan.className = "legend-dot";
+    dotSpan.style.backgroundColor = style.color;
+
+    const textSpan = document.createElement("span");
+    textSpan.textContent = style.emoji + " " + category;
+
+    const valueSpan = document.createElement("span");
+    valueSpan.className = "legend-value";
+    valueSpan.textContent =
+      formatCurrency(amount) + " (" + Math.round(sharePercent) + "%)";
+
+    labelSpan.appendChild(dotSpan);
+    labelSpan.appendChild(textSpan);
+    legendItem.appendChild(labelSpan);
+    legendItem.appendChild(valueSpan);
+    chartLegend.appendChild(legendItem);
+  }
+
+  // Apply the conic-gradient so the browser draws all slices around the circle
+  donutChart.style.background =
+    "conic-gradient(" + gradientSlices.join(", ") + ")";
 }
 
 // 4. Rebuilds the expense list and updates the total shown on the page
@@ -131,6 +237,9 @@ function renderExpenses() {
 
   // Update the total text at the bottom of the card
   totalAmount.textContent = formatCurrency(total);
+
+  // Redraw the spending-by-category donut chart to match the updated list
+  renderChart(total);
 }
 
 // 5. Removes an expense by keeping every item whose ID does NOT match
